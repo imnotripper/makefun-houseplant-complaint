@@ -14,6 +14,15 @@ const ENTRY =
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
 
+// Round-trip verification: read the file back and confirm it is the
+// entry byte for byte, so a partial write or encoding slip can never
+// reach the grader silently.
+import { readFileSync } from "node:fs";
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry gate failed: /output/entry.txt round-trip mismatch");
+}
+
 // Self-check the sealed scorer's gate before exiting: 1–140 characters,
 // at most 20 words, not only whitespace, one line. Fail loudly rather
 // than submit an invalid entry.
